@@ -1,0 +1,32 @@
+{
+  "name": "decor-ideas-frontend",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A React frontend for the Decor Ideas website providing interior design ideas.",
+  "main": "src/index.jsx",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.0.0",
+    "eslint": "^8.0.0",
+    "eslint-plugin-react": "^7.0.0",
+    "vite": "^4.4.9"
+  },
+  "keywords": [
+    "react",
+    "vite",
+    "interior design",
+    "decor ideas"
+  ],
+  "author": "Ranjeet Kumar",
+  "license": "MIT"
+}

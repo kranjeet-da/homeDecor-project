@@ -9,8 +9,41 @@ import React, { useEffect, useState } from 'react';
 import IdeaCard from '../components/IdeaCard';
 import { fetchIdeas } from '../services/api';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import KitchenIdeaDetails from './KitchenIdeaDetails';
+import Layout from '../components/SearchBar';
 
-const IdeaCardFetchData = (props) => {
+
+
+
+const Home = () => {
+    const [ideas, setIdeas] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [filteredIdeas, setFilteredIdeas] = useState([]);
+    const [searchText, setSearchText] = useState('');
+
+    const { isAuthenticated } = useAuth();
+
+    const getIdeas = async () => {
+        // Only set loading to true if not already loading
+        setLoading((prev) => prev !== true ? true : prev);
+        setError(null);
+        try {
+            const data = await fetchIdeas();
+            // Defensive: ensure data is an array
+            setIdeas(Array.isArray(data) ? data : []);
+            setFilteredIdeas(Array.isArray(data) ? data : []);
+        } catch (err) {
+            const msg = err?.message || String(err);
+            setError(msg.includes('Failed to fetch') ? 'Failed to fetch — is the backend running at http://localhost:8000 ?' : msg);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+
+    const IdeaCardFetchData = (props) => {
     const { objList } = props;
     return (
         <div className="idea-list">
@@ -29,28 +62,6 @@ const IdeaCardFetchData = (props) => {
             )}
         </div>
     );
-}
-
-
-const Home = () => {
-    const [ideas, setIdeas] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-
-    const getIdeas = async () => {
-        // Only set loading to true if not already loading
-        setLoading((prev) => prev !== true ? true : prev);
-        setError(null);
-        try {
-            const data = await fetchIdeas();
-            // Defensive: ensure data is an array
-            setIdeas(Array.isArray(data) ? data : []);
-        } catch (err) {
-            const msg = err?.message || String(err);
-            setError(msg.includes('Failed to fetch') ? 'Failed to fetch — is the backend running at http://localhost:8000 ?' : msg);
-        } finally {
-            setLoading(false);
-        }
     };
 
     useEffect(() => {
@@ -81,9 +92,18 @@ const Home = () => {
     return (
         <div>
             <h1>Interior Design Ideas</h1>
-            <div className='search'>Search</div>
-            
-            <IdeaCardFetchData objList={ideas} />
+            <Layout ideas={ideas} setFilteredIdeas={setFilteredIdeas} />
+            {isAuthenticated && (
+            <div className='add'>
+                <Link to="/profile">
+                    View Profile
+                </Link>
+                
+            </div>
+            )}
+            <IdeaCardFetchData objList={filteredIdeas} />
+
+           
         </div>
     );
 };

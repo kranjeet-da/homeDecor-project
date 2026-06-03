@@ -1,2 +1,5 @@
 frontend/ node_modules/
 backend/.venv/
+backend/ .env
+backend/decor_ideas.db
+backend/app/models/idea.py

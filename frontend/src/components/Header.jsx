@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import './Header.css';
 // Fix the import path: place sweethomedecor.png in src/assets/
 import logo from '../assets/sweethomedecor.png'; 
+import { useAuth } from '../context/AuthContext';
 
 
 
@@ -40,6 +41,7 @@ import logo from '../assets/sweethomedecor.png';
 
 
 const Header = () => {
+    const { isAuthenticated, logout } = useAuth();
 
     return (
 
@@ -82,6 +84,43 @@ const Header = () => {
                                 Cart
                             </Link>
                         </li>
+                        {isAuthenticated ? (
+                            <>
+                                <li>
+                                    <Link to="/profile">
+                                        Profile
+                                    </Link>
+                                </li>
+
+                                <li>
+                                    <button
+                                        onClick={logout}
+                                        style={{
+                                            background: "none",
+                                            border: "none",
+                                            cursor: "pointer",
+                                            fontSize: "inherit"
+                                        }}
+                                    >
+                                        Logout
+                                    </button>
+                                </li>
+                            </>
+                        ) : (
+                            <>
+                                <li>
+                                    <Link to="/login">
+                                        Login
+                                    </Link>
+                                </li>
+
+                                <li>
+                                    <Link to="/signup">
+                                        Sign Up
+                                    </Link>
+                                </li>
+                            </>
+                        )}
                     </ul>
 
                 </nav>

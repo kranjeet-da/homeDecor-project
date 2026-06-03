@@ -11,6 +11,55 @@ async function handleResponse(res) {
   return res.json().catch(() => null);
 }
 
+
+export async function createUser(userData) {
+  return await apiRequest('/users', {
+    method: 'POST',
+    body: userData, // Convert the object to JSON
+  });
+}
+
+
+export async function accessToken(username, password) {
+  const formData = new URLSearchParams();
+  formData.append('username', username);
+  formData.append('password', password);
+
+  const response = await fetch(`${API_URL}/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: formData,
+  });
+
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.detail || 'Login failed');
+  }
+  localStorage.setItem('access_token', data.access_token);  
+  return data;
+}
+ 
+
+export async function fetchUserProfile() {
+  const token = localStorage.getItem('access_token');
+  const response = await apiRequest('/me', {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  // const data = await response.json();
+
+  console.log("STATUS:", response.ok);
+  console.log("DATA:", response);
+
+  // if (!response.ok) {
+  //   throw new Error('Failed to fetch user profile');
+  // }
+
+  return await response;
+}
+
+
 export async function fetchIdeas() {
   try {
     const res = await fetch(`${API_URL}/ideas`);
@@ -40,15 +89,26 @@ export async function fetchIdeaByName(name) {
 }
 
 // Optional: a helper to POST/PUT/DELETE if needed by the app
-export async function apiRequest(path, options = {}) {
-  try {
-    const res = await fetch(`${API_URL}${path}`, {
-      headers: { 'Content-Type': 'application/json' },
+async function apiRequest(endpoint, options = {}) {
+  const response = await fetch(
+    `${API_URL}${endpoint}`,
+    {
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {}),
+      },
       ...options,
-      body: options.body ? JSON.stringify(options.body) : undefined,
-    });
-    return await handleResponse(res);
-  } catch (err) {
-    throw err;
-  }
+      body: options.body
+        ? JSON.stringify(options.body)
+        : undefined,
+    }
+  );
+
+  const data = await response.json();
+
+  // if (!response.ok) {
+  //   throw new Error(JSON.stringify(data));
+  // }
+
+  return data;
 }
